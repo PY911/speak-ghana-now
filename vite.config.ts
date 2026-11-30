@@ -8,12 +8,13 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 
 export default defineConfig({
+  // rollupConfig is passed through to Nitro but missing from the config type.
   nitro: {
     preset: "netlify",
     rollupConfig: {
       external: ["cloudflare:workers"],
     },
-  },
+  } as { preset: string },
   vite: {
     plugins: [mcpPlugin()],
   },
