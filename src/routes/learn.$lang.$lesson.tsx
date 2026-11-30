@@ -100,23 +100,7 @@ function LessonPlayer() {
         best_score: newBest, completed_at: new Date().toISOString(),
       }, { onConflict: "user_id,language_code,lesson_id" });
 
-      // Update profile XP + streak (only on first completion of this lesson today)
-      if (isNew || score > (existing?.best_score ?? 0)) {
-        const { data: prof } = await supabase
-          .from("profiles").select("xp,streak,last_lesson_date").eq("id", user.id).maybeSingle();
-        if (prof) {
-          const today = new Date().toISOString().slice(0, 10);
-          const last = prof.last_lesson_date;
-          let streak = prof.streak;
-          if (last !== today) {
-            const yest = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-            streak = last === yest ? streak + 1 : 1;
-          }
-          await supabase.from("profiles").update({
-            xp: prof.xp + xpGain, streak, last_lesson_date: today,
-          }).eq("id", user.id);
-        }
-      }
+      // XP and streak are awarded by the database when the best score improves.
       setSaved(true);
       toast.success(`+${xpGain} XP earned!`);
     })();
