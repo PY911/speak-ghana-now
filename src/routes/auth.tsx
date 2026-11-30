@@ -5,8 +5,16 @@ import { useAuth } from "@/hooks/useAuth";
 import { toast } from "sonner";
 
 /** Only same-origin relative paths are accepted as a post-login destination. */
-const safeNext = (value: unknown) =>
-  typeof value === "string" && value.startsWith("/") && !value.startsWith("//") ? value : undefined;
+const safeNext = (value: unknown) => {
+  if (typeof value !== "string" || !/^\/(?![\/\\])/.test(value) || /[\\\s]/.test(value)) return undefined;
+  try {
+    const base = "https://app.invalid";
+    const url = new URL(value, base);
+    return url.origin === base ? url.pathname + url.search + url.hash : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
