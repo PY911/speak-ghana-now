@@ -9,14 +9,12 @@ import { mcpPlugin } from "@lovable.dev/mcp-js/stacks/tanstack/vite";
 
 export default defineConfig({
   nitro: {
-    preset: "node-server",
+    preset: "netlify",
+    rollupConfig: {
+      external: ["cloudflare:workers"],
+    },
   },
   vite: {
     plugins: [mcpPlugin()],
-    build: {
-      rollupOptions: {
-        external: ["cloudflare:workers"],
-      },
-    },
   },
 });
